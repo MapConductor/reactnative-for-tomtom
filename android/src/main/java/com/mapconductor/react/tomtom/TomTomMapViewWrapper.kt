@@ -18,7 +18,9 @@ import com.mapconductor.tomtom.TomTomMapViewScope
 import com.mapconductor.tomtom.createTomTomMapViewController
 import com.mapconductor.tomtom.setupMarkerTileRaster
 import com.mapconductor.tomtom.tomtomApiKey
+import com.tomtom.sdk.location.GeoPoint as TomTomGeoPoint
 import com.tomtom.sdk.map.display.MapOptions
+import com.tomtom.sdk.map.display.camera.InitialCameraOptions
 import com.tomtom.sdk.map.display.ui.MapView
 
 /**
@@ -64,6 +66,19 @@ private class TomTomReactNativeHost : MapConductorReactNativeHost {
         val options =
             MapOptions(
                 mapKey = apiKey,
+                // TomTom 2.7 から初期カメラが必須。Compose 版（android-for-tomtom の
+                // TomTomMapView）と同じく同じ地点の広域表示にしておき、目的のカメラは下の post で
+                // moveCamera する。最初から目的のカメラを渡すと moveCamera がカメラを変えず、
+                // TextureView 描画では最初の 1 枚が描かれないまま黒くなる（2.7.2 実測）。
+                initialCameraOptions =
+                    InitialCameraOptions.LocationBased(
+                        position =
+                            TomTomGeoPoint(
+                                initialCamera.position.latitude,
+                                initialCamera.position.longitude,
+                            ),
+                        zoom = InitialCameraOptions.MIN_ZOOM,
+                    ),
                 // Compose 版と同じく TextureView 描画。false にすると RN のビュー階層で
                 // 地図が他のビューを突き抜けて描画される。
                 renderToTexture = true,
